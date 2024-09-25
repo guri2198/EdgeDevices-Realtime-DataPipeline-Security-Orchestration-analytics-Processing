@@ -152,5 +152,5 @@ df -h
   ```bash
   //10.42.0.59/Gurpreet /home/user/NasStorage cifs credentials=/root/.smbNasStorage,uid=1000,gid=1000,rw 0 0
   ```
-
-
+## watch this video
+https://www.youtube.com/watch?v=RIS482WvbM4
