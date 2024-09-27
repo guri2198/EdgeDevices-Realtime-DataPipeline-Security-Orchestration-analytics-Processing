@@ -1,6 +1,6 @@
 # Synology NAS Project
 
-This project demonstrates how to use a Synology NAS for storage solutions, particularly for managing and storing Kafka logs. 
+This project demonstrates how to use a Synology NAS for storage solutions, particularly for managing and u can store the Kafka logs directly to NAS. 
 
 ## Table of Contents
 
@@ -73,8 +73,8 @@ nano /root/.smbNasStorage
 In the file, add the following (replace with your actual username and password):
 
 ```ini
-username=kafka_admin
-password=********  # Replace with your actual password
+username=ur_userName
+password=ur_pass  # Replace with your actual password
 ```
 
 After saving the file, set its permissions to ensure only the root user can access it:
@@ -102,11 +102,11 @@ sudo vim /etc/fstab
 Add the following line at the end of the file:
 
 ```bash
-//10.42.0.59/Gurpreet /home/user/NasStorage cifs credentials=/root/.smbNasStorage,uid=1000,gid=1000,rw 0 0
+//10.*.0.*/Gurpreet /home/user/NasStorage cifs credentials=/root/.smbNasStorage,uid=1000,gid=1000,rw 0 0
 ```
 
-- `//10.42.0.59/Gurpreet`: NAS IP address and shared folder.
-- `/home/user/NasStorage`: Local mount point.
+- `//10.*.0.*/******`: NAS IP address and shared folder.
+- `/home/user/*****rage`: Local mount point.
 - `cifs`: Specifies the SMB/CIFS protocol.
 - `credentials=/root/.smbNasStorage`: Location of the credentials file.
 - `uid=1000,gid=1000`: Assigns the mounted folder ownership to the user.
@@ -144,13 +144,13 @@ df -h
 
 ## Summary
 
-- **NAS IP**: `10.42.0.59`
-- **NAS Share**: `Gurpreet`
-- **Local Mount Point**: `/home/user/NasStorage`
-- **Credentials File**: `/root/.smbNasStorage`
+- **NAS IP**: `10.*.0.*`
+- **NAS Share**: `*******`
+- **Local Mount Point**: `/home/user/****age`
+- **Credentials File**: `/root/.smb****age`
 - **fstab Entry**:
   ```bash
-  //10.42.0.59/Gurpreet /home/user/NasStorage cifs credentials=/root/.smbNasStorage,uid=1000,gid=1000,rw 0 0
+  //10.*.0.*/****reet /home/user/****age cifs credentials=/root/.smb****age,uid=1000,gid=1000,rw 0 0
   ```
 ## watch this video
 https://www.youtube.com/watch?v=RIS482WvbM4
