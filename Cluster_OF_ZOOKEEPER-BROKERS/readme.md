@@ -4,6 +4,10 @@
 
 This repository contains the setup configuration for a ZooKeeper ensemble. ZooKeeper is an open-source, high-performance coordination service for distributed applications. It plays a key role in managing distributed systems by providing various synchronization primitives like configuration management, name services, distributed synchronization, and group services. Setting up a ZooKeeper ensemble is essential for high availability and fault tolerance in distributed systems.
 
+
+<img width="719" alt="cluster" src="https://github.com/user-attachments/assets/8e9d14b7-436c-4fac-8f47-290db55206d7">
+
+
 ## Features
 
 - **Coordination Service:** Ensures synchronization between distributed applications and services.
