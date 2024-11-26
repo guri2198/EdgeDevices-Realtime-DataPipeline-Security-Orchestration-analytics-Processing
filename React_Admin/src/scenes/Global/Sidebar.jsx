@@ -1,15 +1,15 @@
 import { useState } from "react";
-import { ProSidebar, Menu, MenuItem } from "react-pro-sidebar";
+import { ProSidebar, Menu, MenuItem, SubMenu } from "react-pro-sidebar";
 import "react-pro-sidebar/dist/css/styles.css";
 import { Box, IconButton, Typography, useTheme } from "@mui/material";
 import { Link } from "react-router-dom";
 import { tokens } from "../../theme";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
-import ManageSearchIcon from '@mui/icons-material/ManageSearch';
-import VideocamIcon from '@mui/icons-material/Videocam';
-import CarCrashIcon from '@mui/icons-material/CarCrash';
-import SettingsIcon from '@mui/icons-material/Settings';
-import ReceiptOutlinedIcon from '@mui/icons-material/ReceiptOutlined';
+import ManageSearchIcon from "@mui/icons-material/ManageSearch";
+import VideocamIcon from "@mui/icons-material/Videocam";
+import CarCrashIcon from "@mui/icons-material/CarCrash";
+import SettingsIcon from "@mui/icons-material/Settings";
+import ReceiptOutlinedIcon from "@mui/icons-material/ReceiptOutlined";
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
 
 const Item = ({ title, to, icon, selected, setSelected }) => {
@@ -39,7 +39,7 @@ const Sidebar = () => {
   return (
     <Box
       sx={{
-        height: '100vh',
+        height: "100vh",
         "& .pro-sidebar-inner": {
           background: `${colors.primary[400]} !important`,
         },
@@ -47,7 +47,7 @@ const Sidebar = () => {
           backgroundColor: "transparent !important",
         },
         "& .pro-inner-item": {
-          padding: "5px 35px 5px 20px !important",
+          padding: "5px 35px 5px 0px !important",
         },
         "& .pro-inner-item:hover": {
           color: "#868dfb !important",
@@ -85,33 +85,6 @@ const Sidebar = () => {
             )}
           </MenuItem>
 
-          {!isCollapsed && (
-            <Box mb="25px">
-              <Box display="flex" justifyContent="center" alignItems="center">
-                <img
-                  alt="profile-user"
-                  width="100px"
-                  height="100px"
-                  src={`https://plus.unsplash.com/premium_photo-1688678097473-2ce11d23e30c?q=80&w=1940&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D`}
-                  style={{ cursor: "pointer", borderRadius: "50%" }}
-                />
-              </Box>
-              <Box textAlign="center">
-                <Typography
-                  variant="h2"
-                  color={colors.grey[100]}
-                  fontWeight="bold"
-                  sx={{ m: "10px 0 0 0" }}
-                >
-                  IOT LAB
-                </Typography>
-                <Typography variant="h5" color={colors.greenAccent[500]}>
-                  IOT Admin
-                </Typography>
-              </Box>
-            </Box>
-          )}
-
           <Box paddingLeft={isCollapsed ? undefined : "10%"}>
             <Item
               title="Home"
@@ -128,34 +101,83 @@ const Sidebar = () => {
             >
               Monitoring
             </Typography>
-            <Item
-              title="Node Monitoring"
-              to="/iotNode"
-              icon={<VideocamIcon />}
-              selected={selected}
-              setSelected={setSelected}
-            />
-             <Item
+            {/* Traffic Monitoring Dropdown */}
+            <SubMenu
               title="Traffic Monitoring"
-              to="/Overview"
               icon={<ManageSearchIcon />}
-              selected={selected}
-              setSelected={setSelected}
-            />
-            <Item
-              title="Traffic & Accident"
-              to="/TrafficandAccident"
-              icon={<CarCrashIcon />}
-              selected={selected}
-              setSelected={setSelected}
-            />
-            <Item
-              title="Chalans"
-              to="/Chalans"
-              icon={<ReceiptOutlinedIcon />}
-              selected={selected}
-              setSelected={setSelected}
-            />
+              style={{
+                color: colors.grey[100],
+              }}
+            >
+              <MenuItem>
+                <Link to="/#">Real-Time Traffic Data</Link>
+              </MenuItem>
+              <MenuItem>
+                <Link to="/#">Alerts and Incidents</Link>
+              </MenuItem>
+              <MenuItem>
+                <Link to="/#">Historical Data and Trends</Link>
+              </MenuItem>
+              <MenuItem>
+                <Link to="/#">Sensor Metrics</Link>
+              </MenuItem>
+              <MenuItem>
+                <Link to="/#">Predictive Analysis</Link>
+              </MenuItem>
+              <MenuItem>
+                <Link to="/#">User Interaction</Link>
+              </MenuItem>
+            </SubMenu>
+
+            {/* IoT Node Monitoring Dropdown */}
+            <SubMenu
+              title="IoT Node Monitoring"
+              icon={<VideocamIcon />}
+              style={{
+                color: colors.grey[100],
+              }}
+            >
+              <MenuItem>
+                <Link to="/#">Node Status</Link>
+              </MenuItem>
+              <MenuItem>
+                <Link to="/#">Sensor Status</Link>
+              </MenuItem>
+              <MenuItem>
+                <Link to="/#">Sensor Metrics</Link>
+              </MenuItem>
+            </SubMenu>
+
+	    <SubMenu
+              title="Dixon IoT Lab Monitoring"
+              icon={<ManageSearchIcon />}
+              style={{
+                color: colors.grey[100],
+              }}
+            >
+              <MenuItem>
+                <Link to="/#">Lab Overview</Link>
+              </MenuItem>
+              <MenuItem>
+                <Link to="/#">Employee Tracking</Link>
+              </MenuItem>
+              <MenuItem>
+                <Link to="/#">Equipment Tracking</Link>
+              </MenuItem>
+              <MenuItem>
+                <Link to="/#">Project Tracking</Link>
+              </MenuItem>
+              <MenuItem>
+                <Link to="/#">Lab Expenditure</Link>
+              </MenuItem>
+              <MenuItem>
+                <Link to="/#">Safety & Security</Link>
+              </MenuItem>
+            </SubMenu>
+
+
+
+
 
             <Typography
               variant="h6"
@@ -171,12 +193,6 @@ const Sidebar = () => {
               selected={selected}
               setSelected={setSelected}
             />
-            <Typography
-              variant="h6"
-              color={colors.grey[300]}
-              sx={{ m: "15px 0 5px 20px" }}
-            >
-            </Typography>
           </Box>
         </Menu>
       </ProSidebar>
