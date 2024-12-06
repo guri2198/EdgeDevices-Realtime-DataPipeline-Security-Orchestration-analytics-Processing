@@ -34,5 +34,14 @@ To unmount the share, run:
 sudo umount ~/NasStorage
 
 
-the documentation that helped 
+the documentation that helped me
 https://linux.die.net/man/8/mount.cifs
+
+
+Additional Notes
+
+    Always ensure the NAS is reachable from your Linux machine.
+    Check firewall settings if the mount command fails.
+    Use dmesg for detailed error logs:
+
+dmesg | tail
