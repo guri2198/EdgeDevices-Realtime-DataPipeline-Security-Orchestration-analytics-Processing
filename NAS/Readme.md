@@ -20,7 +20,8 @@ NAS Credentials:
 mkdir -p ~/NasStorage
 
 below is the screnshot of CMD that worked for me
-![Uploading Screenshot from 2024-12-06 23-07-38.png…]()
+![Screenshot from 2024-12-06 23-07-38](https://github.com/user-attachments/assets/c4a3649f-91a2-42d9-8398-6d72e8d3b6c6)
+
 
 
 Explanation:
