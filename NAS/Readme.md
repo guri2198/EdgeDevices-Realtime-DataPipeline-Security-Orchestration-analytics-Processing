@@ -1,156 +1,32 @@
-# Synology NAS Project
+# the correct way to Mount a Synology NAS Shared Folder on Linux
 
-This project demonstrates how to use a Synology NAS for storage solutions, particularly for managing and u can store the Kafka logs directly to NAS. 
+This guide explains how to mount a shared folder from a Synology NAS on a Linux system using the CIFS protocol.
 
-## Table of Contents
-
-- [Introduction](#introduction)
-- [Prerequisites](#prerequisites)
-- [Installation](#installation)
-- [Configuration](#configuration)
-- [Usage](#usage)
-- [Contributing](#contributing)
-- [License](#license)
-- [Contact](#contact)
-
-## Introduction
-
-Synology NAS provides a versatile storage solution that can be utilized for various applications, including data storage, backup, and media streaming. In this project, we will focus on using Synology NAS as an external storage for Kafka logs, ensuring efficient data management and accessibility.
+---
 
 ## Prerequisites
-
-- A Synology NAS device with DSM installed.
-- Access to the Synology DSM interface.
-- Basic knowledge of Kafka and Docker,linux 
-
-## Installation
-
-1. **Set Up Your NAS**: 
-   - Ensure your Synology NAS is powered on and connected to the network.
-   - Create a shared folder (e.g., `kafka_logs`) on your NAS for storing logs.
-
-2. **Enable SMB/CIFS**:
-   - Go to **Control Panel** > **File Services**.
-   - Ensure SMB is enabled for file sharing.
-
-3. **Mount the NAS Shared Folder**:
-   - Use the following command to mount the shared folder on your local machine:
+1. **Linux Machine**: Ensure your Linux machine has `cifs-utils` installed. Use the following command to install it:
    ```bash
-   sudo mount -t cifs -o username=abc,password='123',uid=$(id -u),gid=$(id -g) //Your_Nas_IP/kafka_logs ~/folder_name
+   sudo apt update
+   sudo apt install cifs-utils
 
+NAS Credentials:
 
-# Synology NAS Auto-Mount Setup
+    Username: kafka-mount-user
+    Password: Kafka@2024!Mount
+    NAS IP Address: 10.42.0.59
+    Shared Folder: pipelinedata
 
-This guide explains how to automatically mount a Synology NAS shared folder to your Linux system at boot using the CIFS (SMB) protocol.
+mkdir -p ~/NasStorage
 
-## Prerequisites
+below is the screnshot of CMD that worked for me
+![Screenshot from 2024-08-14 14-34-58](https://github.com/user-attachments/assets/fa983c2e-08f3-4d1f-ba49-cb802ba7e3b5)
 
-Before proceeding, ensure that:
-- You have **root** or **sudo** access to your Linux system.
-- You know the **IP address** of your Synology NAS.
-- The **shared folder** on the NAS is properly configured and accessible.
-- You have the **username** and **password** for accessing the NAS shared folder.
+Explanation:
 
-## Steps
-
-### 1. Switch to Root User
-
-First, switch to the root user to create the necessary configuration files:
-
-```bash
-sudo su
-```
-
-### 2. Create the Credentials File
-
-To securely store the NAS login credentials, create a hidden file:
-
-```bash
-touch /root/.smbNasStorage
-nano /root/.smbNasStorage
-```
-
-In the file, add the following (replace with your actual username and password):
-
-```ini
-username=ur_userName
-password=ur_pass  # Replace with your actual password
-```
-
-After saving the file, set its permissions to ensure only the root user can access it:
-
-```bash
-chmod 700 /root/.smbNasStorage
-```
-
-### 3. Create the Local Mount Point
-
-Now, create the local directory where the NAS share will be mounted:
-
-```bash
-mkdir -p /home/user/NasStorage
-```
-
-### 4. Edit `/etc/fstab` for Auto-Mounting
-
-To ensure the NAS share mounts automatically at boot, edit the `/etc/fstab` file:
-
-```bash
-sudo vim /etc/fstab
-```
-
-Add the following line at the end of the file:
-
-```bash
-//10.*.0.*/Gurpreet /home/user/NasStorage cifs credentials=/root/.smbNasStorage,uid=1000,gid=1000,rw 0 0
-```
-
-- `//10.*.0.*/******`: NAS IP address and shared folder.
-- `/home/user/*****rage`: Local mount point.
-- `cifs`: Specifies the SMB/CIFS protocol.
-- `credentials=/root/.smbNasStorage`: Location of the credentials file.
-- `uid=1000,gid=1000`: Assigns the mounted folder ownership to the user.
-- `rw`: Read and write access to the mounted share.
-
-### 5. Mount the NAS Share
-
-Once you've added the configuration to `/etc/fstab`, mount the share with the following command:
-
-```bash
-sudo mount -a
-```
-
-To verify the mount, check the list of mounted filesystems:
-
-```bash
-df -h
-```
-
-You should see the NAS share mounted at `/home/user/NasStorage`.
-
-### 6. Reboot to Test Auto-Mount
-
-Reboot your system to confirm that the NAS share automatically mounts at boot:
-
-```bash
-sudo reboot
-```
-
-After rebooting, verify the mount again:
-
-```bash
-df -h
-```
-
-## Summary
-
-- **NAS IP**: `10.*.0.*`
-- **NAS Share**: `*******`
-- **Local Mount Point**: `/home/user/****age`
-- **Credentials File**: `/root/.smb****age`
-- **fstab Entry**:
-  ```bash
-  //10.*.0.*/****reet /home/user/****age cifs credentials=/root/.smb****age,uid=1000,gid=1000,rw 0 0
-  ```
-## watch this video
-https://www.youtube.com/watch?v=RIS482WvbM4
+    //10.42.0.59/pipelinedata: The shared folder path on the NAS.
+    ~/NasStorage: Local directory where the shared folder will be mounted.
+    -o username=kafka-mount-user,password='Kafka@2024!Mount',uid=1000: Options for the mount.
+        username: Your NAS username.
+        password: Your NAS password. Enclose it in quotes if it contains special characters.
+        uid=1000: Maps the mounted files to your Linux user.
