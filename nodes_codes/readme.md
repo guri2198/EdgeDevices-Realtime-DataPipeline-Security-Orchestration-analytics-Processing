@@ -1,4 +1,6 @@
-#
+# IoT-Node-Producer-15Fps-optimized.py
+
+![Screenshot from 2024-12-10 21-28-36](https://github.com/user-attachments/assets/d7064888-a83c-4454-b4d3-dcfa7060c225)
 
 Kafka Producer Settings
 
