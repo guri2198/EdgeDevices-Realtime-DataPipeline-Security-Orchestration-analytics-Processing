@@ -1,0 +1,6 @@
+Considerations for Using NAS with Kafka:
+
+    Network Latency and Throughput: NAS devices rely on network connections (like CIFS/SMB), which may introduce latency compared to local storage. For Kafka, disk I/O performance is critical, and using network-based storage may slow down performance due to network overhead, especially if your network has high latency or limited bandwidth.
+    Disk Speed and Load: Ensure your NAS supports high I/O throughput, as Kafka relies heavily on disk read/write speeds. Choose a NAS with fast storage and sufficient bandwidth to handle high-throughput Kafka operations.
+    Reliability and Redundancy: Ensure the NAS provides data redundancy (RAID, etc.) and backups, as Kafka brokers can have high write operations. Data loss or downtime due to NAS failures could lead to Kafka instability.
+    Consistency of Network: Avoid using Wi-Fi for connecting to the NAS. A wired connection with a stable, high-bandwidth link is crucial for the stability of your Kafka cluster.
