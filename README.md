@@ -107,6 +107,14 @@ for topic in $(bin/kafka-topics.sh --list --bootstrap-server 172.18.0.1:9092); d
 done
 ```
 
+#### 9. Set the Data Retention policy ( size Based ) even kafka cluster runing
+```
+kafka-configs.sh --bootstrap-server 10.1.56.46:9092,10.1.56.46:9093,10.1.56.46:9094 \
+    --entity-type topics --entity-name MLStreams \
+    --alter --add-config retention.ms=7200000,retention.bytes=26843545600
+ 
+```
+
 #### Start a Producer
 
 In a new terminal window, start the producer:
