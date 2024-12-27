@@ -90,9 +90,8 @@ bin/kafka-topics.sh --list --bootstrap-server 169.254.3.1:9092,169.254.3.1:9093,
 ```
 
 #### 8. Delete the kafka topics Data along with topic name 
-```
-bin/kafka-topics.sh --bootstrap-server 169.254.3.1:9092 --delete --topic <TOPIC-NAME>
-
+```bash
+ bin/kafka-topics.sh --bootstrap-server 10.1.56.46:9092 --delete --topic TEST1
 ```
 #### 9. lists Kafka topics and there Size in Giga-bytes
 ```
