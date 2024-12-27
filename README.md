@@ -118,7 +118,7 @@ kafka-configs.sh --bootstrap-server 10.1.56.46:9092,10.1.56.46:9093,10.1.56.46:9
 
 ```bash
 bin/kafka-configs.sh --bootstrap-server 10.1.56.46:9092 --alter --topic AgriCam3 --add-config retention.bytes=-1
-bin/kafka-configs.sh --bootstrap-server 10.1.56.46:9092 --alter --topic BackGate --add-config retention.bytes=-1
+bin/kafka-configs.sh --bootstrap-server 10.1.56.46:9092 --alter --topic FrontGATE1 --add-config retention.ms=1
 
 ```
 
