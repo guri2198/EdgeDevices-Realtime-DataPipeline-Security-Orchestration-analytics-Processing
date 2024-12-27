@@ -92,6 +92,7 @@ bin/kafka-topics.sh --list --bootstrap-server 169.254.3.1:9092,169.254.3.1:9093,
 #### 8. Delete the kafka topics Data along with topic name 
 ```
 bin/kafka-topics.sh --bootstrap-server 169.254.3.1:9092 --delete --topic <TOPIC-NAME>
+
 ```
 #### 9. lists Kafka topics and there Size in Giga-bytes
 ```
@@ -118,6 +119,8 @@ kafka-configs.sh --bootstrap-server 10.1.56.46:9092,10.1.56.46:9093,10.1.56.46:9
 
 ```bash
 bin/kafka-configs.sh --bootstrap-server 10.1.56.46:9092 --alter --topic AgriCam3 --add-config retention.bytes=-1
+bin/kafka-configs.sh --bootstrap-server 10.1.56.46:9092 --alter --topic BackGate --add-config retention.bytes=-1
+
 ```
 
 #### Start a Producer
