@@ -114,6 +114,11 @@ kafka-configs.sh --bootstrap-server 10.1.56.46:9092,10.1.56.46:9093,10.1.56.46:9
     --alter --add-config retention.ms=7200000,retention.bytes=26843545600
  
 ```
+### Delet the data without deleting the topic 
+
+```bash
+bin/kafka-configs.sh --bootstrap-server 10.1.56.46:9092 --alter --topic AgriCam3 --add-config retention.bytes=-1
+```
 
 #### Start a Producer
 
