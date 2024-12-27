@@ -125,6 +125,12 @@ bin/kafka-configs.sh --bootstrap-server 10.1.56.46:9092 --alter --topic FrontGAT
 
 ```
 
+#### Changing retention.ms (time-based retention) or retention.bytes (size-based retention):
+```bash
+bin/kafka-configs.sh --bootstrap-server 10.1.56.46:9092 --alter --topic SideGate --add-config retention.ms=259200000 ( 72 hours)
+bin/kafka-configs.sh --bootstrap-server 10.1.56.46:9092 --alter --topic SideGate --add-config retention.bytes=107374182400 ( 1gb)
+```
+
 #### Start a Producer
 
 In a new terminal window, start the producer:
