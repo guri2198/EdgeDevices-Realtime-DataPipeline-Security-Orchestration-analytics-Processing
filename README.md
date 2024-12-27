@@ -88,7 +88,10 @@ bin/kafka-topics.sh --list --bootstrap-server 169.254.3.1:9092
 ```bash
 bin/kafka-topics.sh --list --bootstrap-server 169.254.3.1:9092,169.254.3.1:9093,169.254.3.1:9094
 ```
-
+#### Descirbe a topic 
+```bash 
+bin/kafka-topics.sh --bootstrap-server 10.1.56.46:9092 --describe --topic SideGate
+```
 #### 8. Delete the kafka topics Data along with topic name 
 ```bash
  bin/kafka-topics.sh --bootstrap-server 10.1.56.46:9092 --delete --topic TEST1
