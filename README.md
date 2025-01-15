@@ -21,6 +21,9 @@ A comprehensive solution designed to manage and optimize data pipelines across *
 
 ## System Architecture 
 
+![Screenshot from 2024-09-30 19-27-48](https://github.com/user-attachments/assets/b3ab16f2-4c17-4ef5-ab3b-2e38c4b011c8)
+
+
 ![Screenshot 2024-06-20 132127](https://github.com/guri2198/Smart-and-Sustainble-urban-Mobility-data-pipeline/assets/42201427/64255490-deb7-40e8-9790-579fd6f8d58e)
 
 
