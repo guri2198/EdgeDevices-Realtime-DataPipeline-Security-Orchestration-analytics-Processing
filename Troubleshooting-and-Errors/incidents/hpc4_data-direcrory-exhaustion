@@ -1,1 +1,428 @@
+## Meeting Notes — `/data` Storage Full Incident
+
+### 1. Incident summary
+
+> **The `/data` NVMe storage reached 100% capacity.** The filesystem is a 3.5 TB NVMe mounted at `/data`, and once it became full, the traffic pipeline started failing while writing its daily CSV files.
+
+Current situation:
+
+```text
+/dev/sdb1   3.5T   3.5T   ~20K   100%   /data
+```
+
+The application was reporting:
+
+```text
+OSError: [Errno 28] No space left on device
+```
+
+for CSV paths such as:
+
+```text
+/data/URBAN_TRAFFIC/data/yolo11s_day_wise_csv/D3Cam/...
+/data/URBAN_TRAFFIC/data/yolo11s_day_wise_csv/D4Cam/...
+/data/URBAN_TRAFFIC/data/yolo11s_day_wise_csv/D10Cam/...
+```
+
+---
+
+## 2. When did it start?
+
+From the retained historical logs, the **first confirmed traffic-pipeline write failure** I found was:
+
+```text
+28 July 2026
+15:27:57 IST
+```
+
+At that time:
+
+```text
+[D1Cam] Backup CSV flush failed
+[D6Cam] Primary CSV flush failed
+[D6Cam] Backup CSV flush failed
+OSError: [Errno 28] No space left on device
+```
+
+So we can confidently say:
+
+> **By 28 July at 15:27:57 IST, the `/data` filesystem was already unable to accept writes from the traffic pipeline.**
+
+We should not claim that 15:27:57 was the exact moment the disk crossed 100%; it is the **earliest confirmed application-level failure found in the retained logs**.
+
+---
+
+# 3. What was the actual technical root cause?
+
+The primary issue was:
+
+```text
+3.5 TB /data filesystem
+        ↓
+Continuous data generation
+        ↓
+Storage reached 100%
+        ↓
+Pipeline could not create/write CSV files
+        ↓
+OSError: No space left on device
+```
+
+A significant contributor is the **Tejpreet/intern data area**, which is consuming approximately **2.7 TB out of the 3.5 TB NVMe**.
+
+That is a very large percentage of the shared storage and indicates that we need proper storage governance and retention policies.
+
+---
+
+# 4. Why did `/var/log` also become huge?
+
+This was a **secondary effect**, not the original root cause.
+
+The OS partition is:
+
+```text
+/dev/sda2 → 100 GB → /
+```
+
+`/var` is part of that OS filesystem.
+
+During investigation:
+
+```text
+/var/log              32 GB
+/var/log/messages     30 GB
+```
+
+The traffic pipeline was continuously attempting to write to `/data`.
+
+Because `/data` was full, it repeatedly generated:
+
+```text
+OSError: [Errno 28] No space left on device
+```
+
+Those application errors were repeatedly written into:
+
+```text
+/var/log/messages
+```
+
+Therefore:
+
+```text
+/data becomes full
+       ↓
+Pipeline write failures
+       ↓
+Thousands/millions of error messages
+       ↓
+/var/log/messages grows
+       ↓
+~30 GB consumed on OS
+```
+
+### Important statement for the meeting
+
+> **"The 30 GB `/var/log/messages` was not the original cause of the `/data` outage. It was a secondary consequence of the application continuously logging write failures after `/data` became full."**
+
+---
+
+# 5. What I did to recover the system
+
+### Step 1 — Identified `/data` as full
+
+Confirmed:
+
+```text
+/dev/sdb1   3.5T   3.5T   ~20K   100%   /data
+```
+
+### Step 2 — Investigated OS storage
+
+Found:
+
+```text
+/var/log = 32 GB
+/var/log/messages = 30 GB
+```
+
+The log was growing because of the repeated pipeline errors.
+
+### Step 3 — Safely recovered OS space
+
+Cleared the contents of the active log:
+
+```bash
+sudo truncate -s 0 /var/log/messages
+```
+
+This recovered approximately **30 GB** on the OS filesystem.
+
+The result changed the OS from approximately:
+
+```text
+96G used / 1.2G free / 99%
+```
+
+to:
+
+```text
+67G used / 31G free / 69%
+```
+
+Importantly:
+
+> **No `/data` application data was deleted, and the OS partition was not resized or modified.**
+
+---
+
+# 6. Additional storage discovered
+
+During the partition investigation, I found that the NVMe containing the OS had approximately **3.66 TB of previously unallocated space**.
+
+The disk originally looked approximately like:
+
+```text
+/dev/sda
+├── sda1   500M   EFI
+├── sda2   100G   OS
+├── sda3    64G   swap
+└── ~3.66TB      FREE
+```
+
+I safely created:
+
+```text
+/dev/sda4   ~3.3TB
+```
+
+from that **previously unallocated space only**.
+
+Then mounted it:
+
+```text
+/dev/sda4 → /nvme
+```
+
+Current result:
+
+```text
+/dev/sda4   3.4T   66G   3.3T   2%   /nvme
+```
+
+### Safety point
+
+> **The existing OS `/dev/sda2`, swap `/dev/sda3`, EFI `/dev/sda1`, and existing `/data` `/dev/sdb1` were not resized, deleted, or reformatted.**
+
+---
+
+# 7. Current storage status
+
+### OS
+
+```text
+/dev/sda2
+100G
+67G used
+31G free
+69%
+```
+
+Healthy again.
+
+### `/data`
+
+```text
+/dev/sdb1
+3.5T
+3.5T used
+~20K free
+100%
+```
+
+**This remains the main unresolved storage-capacity problem.**
+
+### New storage
+
+```text
+/dev/sda4
+3.4T
+66G used
+3.3T free
+2%
+/nvme
+```
+
+We now have a large additional storage location available for controlled migration/archival.
+
+---
+
+# 8. Why wasn't this caught earlier?
+
+If asked **"Why didn't you know the disk was filling?"**, say:
+
+> **"The main gap was the absence of proactive storage monitoring and a defined retention policy for `/data`. There wasn't an alerting mechanism notifying us when the filesystem crossed thresholds such as 80%, 90% or 95%. The issue became visible to me when the application started producing `No space left on device` errors, and I then investigated the filesystem, logs and underlying disk layout."**
+
+Then immediately follow with:
+
+> **"Once I identified the issue, I traced both the primary storage problem and the secondary OS log-growth problem, recovered the OS space, and provisioned the previously unallocated NVMe capacity."**
+
+This keeps the explanation factual without sounding defensive.
+
+---
+
+# 9. Corrective actions / prevention
+
+## A. Storage monitoring
+
+Implement alerts:
+
+```text
+80%  → Warning
+90%  → High priority
+95%  → Critical
+100% → Incident
+```
+
+Monitor:
+
+* `/data`
+* `/`
+* `/nvme`
+* NAS storage
+* inode usage where relevant
+
+The alert should identify the **owner/project responsible for the storage**.
+
+---
+
+## B. Retention policy
+
+We need a defined retention policy for:
+
+* Raw data
+* CSV data
+* Intermediate data
+* Training datasets
+* Temporary pipeline outputs
+* Intern/student project data
+* Backups
+
+Data shouldn't remain indefinitely on the production NVMe.
+
+For example:
+
+```text
+Active data
+     ↓
+Retention period
+     ↓
+Archive to NAS / approved storage
+     ↓
+Delete from production after verification
+```
+
+---
+
+## C. Tejpreet / intern data storage limit
+
+The approximately **2.7 TB Tejpreet/intern data footprint** needs particular attention.
+
+Don't frame it as personal blame.
+
+Say:
+
+> **"The Tejpreet/intern data area is currently one of the major consumers of the shared 3.5 TB volume, at approximately 2.7 TB. We should define an agreed storage limit and retention period for that area, and the owner should monitor and manage its usage."**
+
+Possible policy:
+
+```text
+Maximum allocation
++
+Retention period
++
+Owner responsibility
++
+Periodic cleanup
++
+Archive to NAS
+```
+
+---
+
+## D. NAS / backup monitoring
+
+We should also establish:
+
+> **"NAS backup capacity and backup-job status need to be monitored, not just configured."**
+
+We should know:
+
+* Is the backup actually succeeding?
+* How much NAS capacity remains?
+* When was the last successful backup?
+* How long are backups retained?
+* Are failed backups generating alerts?
+* Is archived data verified before deleting production copies?
+
+---
+
+# 10. Logging improvement
+
+The `/var/log/messages` issue also shows that application error logging needs a safeguard.
+
+The application was repeatedly producing the same:
+
+```text
+No space left on device
+```
+
+error.
+
+Recommended controls:
+
+* Log rotation
+* Maximum log retention
+* Log size limits
+* Alert on repeated filesystem errors
+* Application-level handling of disk-full conditions
+* Monitoring for abnormal error-rate spikes
+
+The goal is:
+
+```text
+/data full
+   ↓
+ONE alert
+   ↓
+Incident generated
+```
+
+rather than:
+
+```text
+/data full
+   ↓
+millions of repeated errors
+   ↓
+30 GB /var/log/messages
+```
+
+---
+
+# 11. Final recommendation to manager
+
+> **"My recommendation is that we treat this as both a storage incident and a storage-governance gap. The immediate system recovery is done: the OS has been brought back from 99% to 69%, and approximately 3.3 TB of previously unallocated NVMe space has been provisioned at `/nvme`.**
+>
+> **The remaining action is to address `/data` itself. We need to identify and classify the large data consumers, particularly the approximately 2.7 TB intern/Tejpreet area, establish retention and quota policies, move eligible data to NAS/archive storage, and implement 80/90/95% capacity alerts.**
+>
+> **That will prevent the same incident from recurring rather than just recovering from it after the disk reaches 100%."**
+
+### Your meeting flow
+
+Remember this order:
+
+**Incident → Evidence → Root cause → Impact → Recovery → Why it wasn't caught → Preventive solution → Ownership.**
+
+That will make you sound like you're presenting an **incident analysis and corrective-action plan**, rather than just explaining a disk-full problem.
 
